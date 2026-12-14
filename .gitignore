@@ -108,3 +108,6 @@ performance/output/
 # ----------------------------
 *.xlsx
 *.xls
+# Local security encryption test artifacts
+security/sample_data/
+secrets/
