@@ -1,0 +1,39 @@
+{
+    "project": "SupplyChain360 AWS",
+    "pipeline": "SUPPLYCHAIN360_MASTER_PIPELINE",
+    "execution_timestamp": "2026-12-14T17:14:30.357060+00:00",
+    "completion_timestamp": "2026-12-14T17:16:27.249331+00:00",
+    "overall_status": "SUCCESS",
+    "total_stages": 3,
+    "successful_stages": 3,
+    "failed_stages": 0,
+    "skipped_stages": 0,
+    "execution_duration_seconds": 116.89,
+    "stages": [
+        {
+            "stage_name": "BRONZE_INGESTION",
+            "status": "SUCCESS",
+            "duration_seconds": 0.56,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "return_code": 0
+        },
+        {
+            "stage_name": "SILVER_TRANSFORMATION",
+            "status": "SUCCESS",
+            "duration_seconds": 50.71,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "return_code": 0
+        },
+        {
+            "stage_name": "GOLD_TRANSFORMATION",
+            "status": "SUCCESS",
+            "duration_seconds": 65.59,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "return_code": 0
+        }
+    ],
+    "metrics_generated_at": "2026-12-14T17:16:27.254499+00:00"
+}
