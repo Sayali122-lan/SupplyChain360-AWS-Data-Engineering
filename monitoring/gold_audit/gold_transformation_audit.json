@@ -1,0 +1,291 @@
+{
+    "project": "SupplyChain360 AWS",
+    "layer": "GOLD",
+    "execution_timestamp": "2026-12-14T12:48:49.192049+00:00",
+    "dimension_summary": {
+        "total_dimensions": 5,
+        "total_records": 1355,
+        "tables": {
+            "dim_supplier": {
+                "record_count": 100,
+                "status": "SUCCESS"
+            },
+            "dim_product": {
+                "record_count": 500,
+                "status": "SUCCESS"
+            },
+            "dim_warehouse": {
+                "record_count": 20,
+                "status": "SUCCESS"
+            },
+            "dim_carrier": {
+                "record_count": 6,
+                "status": "SUCCESS"
+            },
+            "dim_date": {
+                "record_count": 729,
+                "status": "SUCCESS"
+            }
+        }
+    },
+    "fact_summary": {
+        "total_fact_tables": 4,
+        "total_gold_records": 43000,
+        "total_silver_source_records": 43000,
+        "record_reconciliation": true,
+        "tables": {
+            "fact_purchase_orders": {
+                "silver_source": "purchase_orders",
+                "silver_record_count": 10000,
+                "gold_record_count": 10000,
+                "reconciliation_status": "PASSED",
+                "status": "SUCCESS"
+            },
+            "fact_inventory": {
+                "silver_source": "inventory",
+                "silver_record_count": 5000,
+                "gold_record_count": 5000,
+                "reconciliation_status": "PASSED",
+                "status": "SUCCESS"
+            },
+            "fact_shipments": {
+                "silver_source": "shipments",
+                "silver_record_count": 8000,
+                "gold_record_count": 8000,
+                "reconciliation_status": "PASSED",
+                "status": "SUCCESS"
+            },
+            "fact_shipment_events": {
+                "silver_source": "shipment_events",
+                "silver_record_count": 20000,
+                "gold_record_count": 20000,
+                "reconciliation_status": "PASSED",
+                "status": "SUCCESS"
+            }
+        }
+    },
+    "data_quality_summary": {
+        "total_checks": 43,
+        "passed_checks": 43,
+        "failed_checks": 0,
+        "overall_status": "SUCCESS",
+        "results": [
+            {
+                "check_name": "fact_purchase_orders record reconciliation",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_inventory record reconciliation",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_shipments record reconciliation",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_shipment_events record reconciliation",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_purchase_orders duplicate po_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_purchase_orders null po_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_inventory duplicate inventory_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_inventory null inventory_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_shipments duplicate shipment_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_shipments null shipment_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_shipment_events duplicate event_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "fact_shipment_events null event_id",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_supplier duplicate surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_supplier null surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_product duplicate surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_product null surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_warehouse duplicate surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_warehouse null surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_carrier duplicate surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_carrier null surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_date duplicate surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "dim_date null surrogate keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "PO -> Supplier unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "PO -> Product unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Inventory -> Warehouse unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Inventory -> Product unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Shipment -> Carrier unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "PO -> Order Date unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "PO -> Expected Date unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Inventory -> Date unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Shipment -> Dispatch Date unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Shipment -> Delivery Date unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Shipment Event -> Date unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Shipment -> Purchase Order unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Shipment Event -> Shipment unmatched keys",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Purchase order quantity <= 0",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Purchase order unit price <= 0",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Purchase order value mismatch",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Negative inventory quantities",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Inventory quantity mismatch",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Invalid shipment delivery duration",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Invalid shipment event count",
+                "failed_records": 0,
+                "status": "PASSED"
+            },
+            {
+                "check_name": "Date dimension key mismatch",
+                "failed_records": 0,
+                "status": "PASSED"
+            }
+        ]
+    },
+    "overall_status": "SUCCESS"
+}
