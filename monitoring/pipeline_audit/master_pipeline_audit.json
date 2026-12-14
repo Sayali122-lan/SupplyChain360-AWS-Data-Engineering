@@ -1,0 +1,44 @@
+{
+    "project": "SupplyChain360 AWS",
+    "pipeline": "SUPPLYCHAIN360_MASTER_PIPELINE",
+    "execution_timestamp": "2026-12-14T13:08:34.911825+00:00",
+    "completion_timestamp": "2026-12-14T13:10:37.495797+00:00",
+    "total_stages": 3,
+    "successful_stages": 3,
+    "failed_stages": 0,
+    "skipped_stages": 0,
+    "execution_duration_seconds": 122.58,
+    "overall_status": "SUCCESS",
+    "stages": [
+        {
+            "stage_name": "BRONZE_INGESTION",
+            "start_timestamp": "2026-12-14T13:08:34.913615+00:00",
+            "end_timestamp": "2026-12-14T13:08:35.346658+00:00",
+            "duration_seconds": 0.43,
+            "status": "SUCCESS",
+            "return_code": 0,
+            "log_file": "monitoring\\pipeline_logs\\bronze_ingestion.log",
+            "error_message": null
+        },
+        {
+            "stage_name": "SILVER_TRANSFORMATION",
+            "start_timestamp": "2026-12-14T13:08:35.349018+00:00",
+            "end_timestamp": "2026-12-14T13:09:29.313844+00:00",
+            "duration_seconds": 53.96,
+            "status": "SUCCESS",
+            "return_code": 0,
+            "log_file": "monitoring\\pipeline_logs\\silver_transformation.log",
+            "error_message": null
+        },
+        {
+            "stage_name": "GOLD_TRANSFORMATION",
+            "start_timestamp": "2026-12-14T13:09:29.317545+00:00",
+            "end_timestamp": "2026-12-14T13:10:37.491602+00:00",
+            "duration_seconds": 68.17,
+            "status": "SUCCESS",
+            "return_code": 0,
+            "log_file": "monitoring\\pipeline_logs\\gold_transformation.log",
+            "error_message": null
+        }
+    ]
+}
