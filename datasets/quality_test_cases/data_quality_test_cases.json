@@ -1,0 +1,37 @@
+[
+  {
+    "test_case_id": "DQ001",
+    "scenario": "MISSING_SUPPLIER_ID",
+    "dataset": "purchase_orders",
+    "description": "Purchase order has a missing supplier ID",
+    "expected_result": "QUARANTINE"
+  },
+  {
+    "test_case_id": "DQ002",
+    "scenario": "DUPLICATE_PURCHASE_ORDER",
+    "dataset": "purchase_orders",
+    "description": "Duplicate purchase order identifier",
+    "expected_result": "DEDUPLICATE"
+  },
+  {
+    "test_case_id": "DQ003",
+    "scenario": "NEGATIVE_INVENTORY",
+    "dataset": "inventory",
+    "description": "Inventory quantity is negative",
+    "expected_result": "QUARANTINE"
+  },
+  {
+    "test_case_id": "DQ004",
+    "scenario": "INVALID_SHIPMENT_STATUS",
+    "dataset": "shipments",
+    "description": "Shipment has an unsupported status",
+    "expected_result": "QUARANTINE"
+  },
+  {
+    "test_case_id": "DQ005",
+    "scenario": "INVALID_EVENT_TIMESTAMP",
+    "dataset": "shipment_events",
+    "description": "Shipment event contains an invalid timestamp",
+    "expected_result": "QUARANTINE"
+  }
+]

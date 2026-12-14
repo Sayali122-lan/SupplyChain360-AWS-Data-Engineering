@@ -1,0 +1,18 @@
+[
+  {
+    "project": "SupplyChain360 AWS",
+    "generation_seed": 360,
+    "generated_at": "2026-12-14T15:42:15",
+    "datasets": {
+      "suppliers": 100,
+      "products": 500,
+      "warehouses": 20,
+      "purchase_orders": 10000,
+      "inventory": 5000,
+      "shipments": 8000,
+      "shipment_events": 20000,
+      "quality_test_cases": 5
+    },
+    "total_business_records": 43620
+  }
+]
