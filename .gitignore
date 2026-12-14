@@ -1,205 +1,110 @@
 
 # ============================================================
-# SUPPLYCHAIN360 AWS - PROJECT GITIGNORE
+# SUPPLYCHAIN360 AWS - GIT IGNORE
 # ============================================================
 
-
-# ------------------------------------------------------------
-# 1. PYTHON CACHE AND COMPILED FILES
-# ------------------------------------------------------------
-
+# ----------------------------
+# Python cache and bytecode
+# ----------------------------
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyo
 
-
-# ------------------------------------------------------------
-# 2. PYTHON ENVIRONMENTS
-# ------------------------------------------------------------
-
-.venv/
+# ----------------------------
+# Python environments
+# ----------------------------
 venv/
+.venv/
 env/
 ENV/
-virtualenv/
 .python-version
 
-
-# ------------------------------------------------------------
-# 3. IDE AND EDITOR FILES
-# ------------------------------------------------------------
-
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.project
-.pydevproject
-
-
-# ------------------------------------------------------------
-# 4. JUPYTER NOTEBOOK CHECKPOINTS
-# ------------------------------------------------------------
-
-.ipynb_checkpoints/
-
-
-# ------------------------------------------------------------
-# 5. PYTHON TOOL CONFIGURATION
-# ------------------------------------------------------------
-
+# ----------------------------
+# Python tools
+# ----------------------------
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.pytype/
-.dmypy.json
-dmypy.json
+.coverage
+htmlcov/
+.tox/
+.nox/
+build/
+dist/
+*.egg-info/
 
+# ----------------------------
+# IDE and editor files
+# ----------------------------
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
 
-# ------------------------------------------------------------
-# 6. ENVIRONMENT VARIABLES AND SECRETS
-# ------------------------------------------------------------
+# ----------------------------
+# Operating system files
+# ----------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
+# ----------------------------
+# Secrets and credentials
+# ----------------------------
 .env
 .env.*
 !.env.example
-
 *.pem
 *.key
 *.p12
 *.pfx
+credentials.json
+secrets.json
+secrets/
+.streamlit/secrets.toml
 
-# AWS credentials and local configuration
-.aws/
-credentials
-config
-
-
-# ------------------------------------------------------------
-# 7. GENERATED BRONZE DATA LAKE OUTPUTS
-# ------------------------------------------------------------
-
-data_lake/bronze/**
-
-# Preserve folder structure
-!data_lake/bronze/**/.gitkeep
-
-
-# ------------------------------------------------------------
-# 8. GENERATED SILVER DATA LAKE OUTPUTS
-# ------------------------------------------------------------
-
-data_lake/silver/**
-
-# Preserve folder structure
-!data_lake/silver/**/.gitkeep
-
-
-# ------------------------------------------------------------
-# 9. GENERATED QUARANTINE OUTPUTS
-# ------------------------------------------------------------
-
-data_lake/quarantine/**
-
-# Preserve folder structure
-!data_lake/quarantine/**/.gitkeep
-
-
-# ------------------------------------------------------------
-# 10. DATA LAKE BACKUPS
-# ------------------------------------------------------------
-
-data_lake/silver_backup_*/
-data_lake/quarantine_backup_*/
-data_lake/bronze_backup_*/
-
-
-# ------------------------------------------------------------
-# 11. SPARK AND HADOOP GENERATED FILES
-# ------------------------------------------------------------
-
-*.parquet
-*.snappy
-*.crc
-_SUCCESS
-_spark_metadata/
-spark-warehouse/
-metastore_db/
-derby.log
-
-# Spark temporary directories
-spark-warehouse/
-tmp_spark/
-temp_spark/
-
-
-# ------------------------------------------------------------
-# 12. GENERATED LOGS AND TEMPORARY FILES
-# ------------------------------------------------------------
-
+# ----------------------------
+# Logs and temporary files
+# ----------------------------
 *.log
 *.tmp
 *.temp
-temp/
-tmp/
-logs/
+tempCodeRunnerFile.py
 
+# ----------------------------
+# Apache Spark and Hadoop
+# ----------------------------
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoint/
+_checkpoints/
+*.crc
 
-# ------------------------------------------------------------
-# 13. GENERATED AUDIT BACKUPS
-# ------------------------------------------------------------
+# ----------------------------
+# Generated local data lake
+# ----------------------------
+data_lake/
+quarantine/
+silver_backup_*/
+quarantine_backup_*/
 
-monitoring/silver_audit/*_backup.*
-monitoring/bronze_audit/*_backup.*
+# ----------------------------
+# Performance generated outputs
+# ----------------------------
+performance/output/
 
+# ----------------------------
+# Generated benchmark artifacts
+# ----------------------------
+*.parquet
+*.snappy
+*.orc
 
-# ------------------------------------------------------------
-# 14. TEST AND COVERAGE OUTPUTS
-# ------------------------------------------------------------
-
-.coverage
-htmlcov/
-coverage.xml
-.tox/
-.nox/
-
-
-# ------------------------------------------------------------
-# 15. BUILD AND DISTRIBUTION FILES
-# ------------------------------------------------------------
-
-build/
-dist/
-*.egg-info/
-.eggs/
-
-
-# ------------------------------------------------------------
-# 16. OPERATING SYSTEM FILES
-# ------------------------------------------------------------
-
-.DS_Store
-Thumbs.db
-desktop.ini
-
-
-# ------------------------------------------------------------
-# 17. LOCAL DATABASE FILES
-# ------------------------------------------------------------
-
-*.db
-*.sqlite
-*.sqlite3
-
-
-# ------------------------------------------------------------
-# 18. NODE MODULES (IF USED)
-# ------------------------------------------------------------
-
-node_modules/
-
-
-# ============================================================
-# END OF SUPPLYCHAIN360 AWS GITIGNORE
-# ============================================================
+# ----------------------------
+# Generated temporary reports
+# ----------------------------
+*.xlsx
+*.xls
