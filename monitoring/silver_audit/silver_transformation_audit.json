@@ -1,0 +1,91 @@
+{
+    "project": "SupplyChain360 AWS",
+    "layer": "SILVER",
+    "execution_timestamp": "2026-12-14T11:41:56.383372+00:00",
+    "total_datasets": 7,
+    "total_bronze_records": 43620,
+    "total_silver_records": 43620,
+    "total_quarantined_records": 0,
+    "total_duplicates_removed": 0,
+    "record_reconciliation": true,
+    "datasets": [
+        {
+            "dataset": "suppliers",
+            "source_file": "data_lake\\bronze\\suppliers\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\suppliers.csv",
+            "bronze_records": 100,
+            "silver_records": 100,
+            "quarantined_records": 0,
+            "duplicate_records_removed": 0,
+            "reconciled_records": 100,
+            "reconciliation_status": "PASSED",
+            "status": "SUCCESS"
+        },
+        {
+            "dataset": "products",
+            "source_file": "data_lake\\bronze\\products\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\products.csv",
+            "bronze_records": 500,
+            "silver_records": 500,
+            "quarantined_records": 0,
+            "duplicate_records_removed": 0,
+            "reconciled_records": 500,
+            "reconciliation_status": "PASSED",
+            "status": "SUCCESS"
+        },
+        {
+            "dataset": "warehouses",
+            "source_file": "data_lake\\bronze\\warehouses\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\warehouses.csv",
+            "bronze_records": 20,
+            "silver_records": 20,
+            "quarantined_records": 0,
+            "duplicate_records_removed": 0,
+            "reconciled_records": 20,
+            "reconciliation_status": "PASSED",
+            "status": "SUCCESS"
+        },
+        {
+            "dataset": "purchase_orders",
+            "source_file": "data_lake\\bronze\\purchase_orders\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\purchase_orders.csv",
+            "bronze_records": 10000,
+            "silver_records": 10000,
+            "quarantined_records": 0,
+            "duplicate_records_removed": 0,
+            "reconciled_records": 10000,
+            "reconciliation_status": "PASSED",
+            "status": "SUCCESS"
+        },
+        {
+            "dataset": "inventory",
+            "source_file": "data_lake\\bronze\\inventory\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\inventory.csv",
+            "bronze_records": 5000,
+            "silver_records": 5000,
+            "quarantined_records": 0,
+            "duplicate_records_removed": 0,
+            "reconciled_records": 5000,
+            "reconciliation_status": "PASSED",
+            "status": "SUCCESS"
+        },
+        {
+            "dataset": "shipments",
+            "source_file": "data_lake\\bronze\\shipments\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\shipments.json",
+            "bronze_records": 8000,
+            "silver_records": 8000,
+            "quarantined_records": 0,
+            "duplicate_records_removed": 0,
+            "reconciled_records": 8000,
+            "reconciliation_status": "PASSED",
+            "status": "SUCCESS"
+        },
+        {
+            "dataset": "shipment_events",
+            "source_file": "data_lake\\bronze\\shipment_events\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\shipment_events.json",
+            "bronze_records": 20000,
+            "silver_records": 20000,
+            "quarantined_records": 0,
+            "duplicate_records_removed": 0,
+            "reconciled_records": 20000,
+            "reconciliation_status": "PASSED",
+            "status": "SUCCESS"
+        }
+    ],
+    "overall_status": "SUCCESS"
+}
