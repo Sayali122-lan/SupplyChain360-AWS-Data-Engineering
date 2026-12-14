@@ -1,157 +1,105 @@
 
 """
-SupplyChain360 AWS
-MASTER PIPELINE ORCHESTRATOR
-
-Execution sequence:
-1. Bronze ingestion
-2. Silver transformation
-3. Gold transformation
+SupplyChain360 AWS - Reliable Master Pipeline Orchestrator
 
 Features:
-- Sequential stage execution
-- Project-root-aware Python imports
+- Centralized stage configuration
+- Sequential Bronze, Silver and Gold execution
 - Separate log file for each stage
-- Master pipeline audit JSON
-- Automatic stop when a stage fails
-- Execution duration and status tracking
+- Configurable retry for transient failures only
+- Current-attempt-only transient error detection
+- Failure alert JSONL
+- Atomic master pipeline audit
+- Execution metrics report
+- Accurate stage and attempt duration tracking
+- Stop-on-failure behaviour
 """
 
-import json
 import os
 import subprocess
-import sys
 import time
 
 from datetime import datetime, timezone
-from pathlib import Path
+
+from orchestration.pipeline_config import (
+    PROJECT_ROOT,
+    PYTHON_EXECUTABLE,
+    PROJECT_NAME,
+    PIPELINE_NAME,
+    PIPELINE_LOG_DIR,
+    PIPELINE_AUDIT_DIR,
+    PIPELINE_AUDIT_FILE,
+    PIPELINE_STAGES,
+    MAX_RETRIES,
+    RETRY_DELAY_SECONDS,
+    METRICS_FILE,
+    ALERT_FILE,
+)
+
+from orchestration.pipeline_reliability import (
+    is_transient_error,
+    record_pipeline_alert,
+    write_json_atomic,
+    write_execution_metrics,
+)
 
 
 # ============================================================
-# 1. PROJECT CONFIGURATION
+# 1. COMMON UTILITIES
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
-PROJECT_NAME = "SupplyChain360 AWS"
-
-PIPELINE_NAME = "SUPPLYCHAIN360_MASTER_PIPELINE"
-
-LOG_DIRECTORY = PROJECT_ROOT / "monitoring" / "pipeline_logs"
-
-AUDIT_DIRECTORY = PROJECT_ROOT / "monitoring" / "pipeline_audit"
-
-AUDIT_PATH = AUDIT_DIRECTORY / "master_pipeline_audit.json"
-
-
-# ============================================================
-# 2. PIPELINE STAGE CONFIGURATION
-# ============================================================
-
-STAGES = [
-    {
-        "stage_name": "BRONZE_INGESTION",
-        "script": "ingestion/batch/bronze_ingestion.py",
-        "execution_type": "script"
-    },
-    {
-        "stage_name": "SILVER_TRANSFORMATION",
-        "script": "transformations/silver/silver_transformation.py",
-        "execution_type": "script"
-    },
-    {
-        "stage_name": "GOLD_TRANSFORMATION",
-        "script": "transformations.gold.gold_transformation",
-        "execution_type": "module"
-    }
-]
-
-
-# ============================================================
-# 3. GENERAL UTILITIES
-# ============================================================
-
-def current_timestamp():
+def utc_timestamp():
+    """Return the current UTC timestamp."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def format_duration(seconds):
+    """Format execution duration."""
     return f"{seconds:.2f} seconds"
 
 
 def ensure_directories():
+    """Create required monitoring directories."""
 
-    LOG_DIRECTORY.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    directories = [
+        PIPELINE_LOG_DIR,
+        PIPELINE_AUDIT_DIR,
+        ALERT_FILE.parent,
+        METRICS_FILE.parent,
+    ]
 
-    AUDIT_DIRECTORY.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-
-def write_audit(audit_data):
-
-    ensure_directories()
-
-    temporary_path = AUDIT_PATH.with_suffix(".tmp")
-
-    with temporary_path.open(
-        "w",
-        encoding="utf-8"
-    ) as audit_file:
-
-        json.dump(
-            audit_data,
-            audit_file,
-            indent=4
-        )
-
-    temporary_path.replace(AUDIT_PATH)
-
-
-def print_header():
-
-    print("\n")
-    print("=" * 80)
-    print(PROJECT_NAME)
-    print(PIPELINE_NAME)
-    print("=" * 80)
+    for directory in directories:
+        directory.mkdir(parents=True, exist_ok=True)
 
 
 # ============================================================
-# 4. BUILD PYTHON EXECUTION COMMAND
+# 2. STAGE COMMAND BUILDER
 # ============================================================
 
 def build_command(stage):
+    """Build the command for a configured pipeline stage."""
 
     execution_type = stage["execution_type"]
-
-    script = stage["script"]
+    target = stage["target"]
 
     if execution_type == "script":
 
-        script_path = PROJECT_ROOT / script
-
-        if not script_path.is_file():
-
+        if not target.is_file():
             raise FileNotFoundError(
-                f"Pipeline script not found: {script_path}"
+                f"Pipeline script not found: {target}"
             )
 
         return [
-            sys.executable,
-            str(script_path)
+            PYTHON_EXECUTABLE,
+            str(target),
         ]
 
     if execution_type == "module":
 
         return [
-            sys.executable,
+            PYTHON_EXECUTABLE,
             "-m",
-            script
+            str(target),
         ]
 
     raise ValueError(
@@ -160,164 +108,385 @@ def build_command(stage):
 
 
 # ============================================================
-# 5. RUN INDIVIDUAL PIPELINE STAGE
+# 3. LOG UTILITIES
+# ============================================================
+
+def read_log_tail(log_path, max_lines=40):
+    """Read the latest log lines for diagnostic output."""
+
+    if not log_path.exists():
+        return ""
+
+    with log_path.open(
+        "r",
+        encoding="utf-8",
+        errors="replace",
+    ) as file:
+
+        lines = file.readlines()
+
+    return "".join(lines[-max_lines:])
+
+
+def read_current_attempt_log(log_path, start_position):
+    """Read only log output generated during the current attempt."""
+
+    if not log_path.exists():
+        return ""
+
+    with log_path.open(
+        "r",
+        encoding="utf-8",
+        errors="replace",
+    ) as file:
+
+        file.seek(start_position)
+        return file.read()
+
+
+# ============================================================
+# 4. MASTER AUDIT AND METRICS
+# ============================================================
+
+def write_master_audit(
+    execution_timestamp,
+    stage_results,
+    pipeline_start,
+    overall_status,
+):
+    """Write master audit and execution metrics."""
+
+    successful = sum(
+        1
+        for item in stage_results
+        if item["status"] == "SUCCESS"
+    )
+
+    failed = sum(
+        1
+        for item in stage_results
+        if item["status"] == "FAILED"
+    )
+
+    skipped = len(PIPELINE_STAGES) - len(stage_results)
+
+    completion_timestamp = utc_timestamp()
+
+    audit = {
+        "project": PROJECT_NAME,
+        "pipeline": PIPELINE_NAME,
+        "execution_timestamp": execution_timestamp,
+        "completion_timestamp": completion_timestamp,
+        "total_stages": len(PIPELINE_STAGES),
+        "successful_stages": successful,
+        "failed_stages": failed,
+        "skipped_stages": skipped,
+        "execution_duration_seconds": round(
+            time.perf_counter() - pipeline_start,
+            2,
+        ),
+        "overall_status": overall_status,
+        "stages": stage_results,
+    }
+
+    write_json_atomic(
+        PIPELINE_AUDIT_FILE,
+        audit,
+    )
+
+    write_execution_metrics(audit)
+
+    return audit
+
+
+# ============================================================
+# 5. INDIVIDUAL STAGE EXECUTION
 # ============================================================
 
 def run_stage(stage):
+    """Execute one pipeline stage with retry handling."""
 
-    stage_name = stage["stage_name"]
-
-    start_time = time.perf_counter()
-
-    start_timestamp = current_timestamp()
+    stage_name = stage["name"]
 
     log_path = (
-        LOG_DIRECTORY
+        PIPELINE_LOG_DIR
         / f"{stage_name.lower()}.log"
     )
 
-    print("\n")
-    print("=" * 80)
+    stage_start_timestamp = utc_timestamp()
+
+    # Monotonic clock for accurate stage elapsed duration.
+    stage_start_counter = time.perf_counter()
+
+    attempt_history = []
+
+    final_status = "FAILED"
+    final_return_code = None
+    final_error = None
+    attempt_count = 0
+
+    print("\n" + "=" * 75)
     print(f"STARTING STAGE: {stage_name}")
-    print("=" * 80)
+    print("=" * 75)
 
     print(f"Project root : {PROJECT_ROOT}")
-    print(f"Python       : {sys.executable}")
+    print(f"Python       : {PYTHON_EXECUTABLE}")
     print(f"Log file     : {log_path}")
-
-    result = {
-        "stage_name": stage_name,
-        "start_timestamp": start_timestamp,
-        "end_timestamp": None,
-        "duration_seconds": 0,
-        "status": "FAILED",
-        "return_code": None,
-        "log_file": str(
-            log_path.relative_to(PROJECT_ROOT)
-        ),
-        "error_message": None
-    }
 
     try:
 
         command = build_command(stage)
 
-        # ----------------------------------------------------
-        # SET ENVIRONMENT
-        # ----------------------------------------------------
-
         child_env = os.environ.copy()
 
         existing_pythonpath = child_env.get(
             "PYTHONPATH",
-            ""
+            "",
         )
 
         project_path = str(PROJECT_ROOT)
 
-        child_env["PYTHONPATH"] = (
-            project_path
-            + (
-                os.pathsep + existing_pythonpath
-                if existing_pythonpath
-                else ""
+        if existing_pythonpath:
+            child_env["PYTHONPATH"] = (
+                project_path
+                + os.pathsep
+                + existing_pythonpath
             )
-        )
-
-        # ----------------------------------------------------
-        # EXECUTE STAGE
-        # ----------------------------------------------------
-
-        with log_path.open(
-            "w",
-            encoding="utf-8"
-        ) as log_file:
-
-            process = subprocess.run(
-                command,
-                cwd=str(PROJECT_ROOT),
-                env=child_env,
-                stdout=log_file,
-                stderr=subprocess.STDOUT,
-                text=True,
-                check=False
-            )
-
-        result["return_code"] = process.returncode
-
-        if process.returncode == 0:
-
-            result["status"] = "SUCCESS"
-
-            print(
-                f"STAGE COMPLETED SUCCESSFULLY: "
-                f"{stage_name}"
-            )
-
         else:
+            child_env["PYTHONPATH"] = project_path
 
-            result["status"] = "FAILED"
+        # First attempt plus configured additional retries.
+        for attempt in range(1, MAX_RETRIES + 2):
 
-            result["error_message"] = (
-                f"Process returned exit code "
-                f"{process.returncode}"
-            )
+            attempt_count = attempt
 
-            print(
-                f"STAGE FAILED: {stage_name}"
-            )
+            attempt_start_timestamp = utc_timestamp()
+            attempt_start_counter = time.perf_counter()
 
             print(
-                f"Return code: {process.returncode}"
+                f"\n{stage_name}: "
+                f"attempt {attempt}/{MAX_RETRIES + 1}"
             )
 
-            # Show the last lines from the failed stage log.
+            # Capture existing log size before this attempt.
+            log_start_position = (
+                log_path.stat().st_size
+                if log_path.exists()
+                else 0
+            )
 
-            if log_path.exists():
+            with log_path.open(
+                "a",
+                encoding="utf-8",
+            ) as log_file:
 
-                print("\nLast stage log lines:")
+                log_file.write(
+                    "\n"
+                    + "=" * 65
+                    + f"\nATTEMPT {attempt} - "
+                    + f"{attempt_start_timestamp}\n"
+                    + "=" * 65
+                    + "\n"
+                )
 
-                with log_path.open(
-                    "r",
-                    encoding="utf-8",
-                    errors="replace"
-                ) as file:
+                log_file.flush()
 
-                    lines = file.readlines()
+                try:
 
-                for line in lines[-30:]:
-
-                    print(
-                        line.rstrip()
+                    process = subprocess.run(
+                        command,
+                        cwd=str(PROJECT_ROOT),
+                        env=child_env,
+                        stdout=log_file,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        check=False,
                     )
+
+                    return_code = process.returncode
+
+                except Exception as error:
+
+                    return_code = -1
+
+                    log_file.write(
+                        f"\nSUBPROCESS ERROR: {error}\n"
+                    )
+
+                    log_file.flush()
+
+            attempt_end_timestamp = utc_timestamp()
+
+            # Monotonic clock for accurate attempt duration.
+            attempt_duration = round(
+                time.perf_counter() - attempt_start_counter,
+                2,
+            )
+
+            attempt_log_text = read_current_attempt_log(
+                log_path,
+                log_start_position,
+            )
+
+            log_tail = read_log_tail(log_path)
+
+            attempt_error = None
+
+            if return_code == 0:
+
+                attempt_status = "SUCCESS"
+
+            else:
+
+                attempt_status = "FAILED"
+
+                attempt_error = (
+                    f"Process returned exit code {return_code}"
+                )
+
+                if return_code == -1:
+                    attempt_error = (
+                        "Subprocess execution exception"
+                    )
+
+            # Retry only if the current attempt contains
+            # a configured transient error pattern.
+            retryable = (
+                attempt_status == "FAILED"
+                and is_transient_error(attempt_log_text)
+            )
+
+            attempt_history.append({
+                "attempt": attempt,
+                "start_timestamp": attempt_start_timestamp,
+                "end_timestamp": attempt_end_timestamp,
+                "duration_seconds": attempt_duration,
+                "status": attempt_status,
+                "return_code": return_code,
+                "retryable": retryable,
+                "error_message": attempt_error,
+            })
+
+            final_return_code = return_code
+            final_error = attempt_error
+
+            # ------------------------------------------------
+            # SUCCESS
+            # ------------------------------------------------
+
+            if attempt_status == "SUCCESS":
+
+                final_status = "SUCCESS"
+
+                print(
+                    f"STAGE COMPLETED SUCCESSFULLY: "
+                    f"{stage_name}"
+                )
+
+                break
+
+            # ------------------------------------------------
+            # RETRY TRANSIENT FAILURE
+            # ------------------------------------------------
+
+            if retryable and attempt <= MAX_RETRIES:
+
+                record_pipeline_alert(
+                    stage_name=stage_name,
+                    severity="WARNING",
+                    message=(
+                        "Transient failure detected in "
+                        "the current attempt. "
+                        "A retry will be attempted."
+                    ),
+                    attempt=attempt,
+                )
+
+                print(
+                    f"Transient failure detected. "
+                    f"Retrying in {RETRY_DELAY_SECONDS} seconds..."
+                )
+
+                time.sleep(RETRY_DELAY_SECONDS)
+
+                continue
+
+            # ------------------------------------------------
+            # PERMANENT FAILURE OR RETRIES EXHAUSTED
+            # ------------------------------------------------
+
+            final_status = "FAILED"
+
+            record_pipeline_alert(
+                stage_name=stage_name,
+                severity="ERROR",
+                message=(
+                    f"Stage failed after {attempt} attempt(s). "
+                    f"Return code: {return_code}. "
+                    f"Error: {attempt_error}"
+                ),
+                attempt=attempt,
+            )
+
+            print(f"STAGE FAILED: {stage_name}")
+            print(f"Return code: {return_code}")
+
+            print("\nLast stage log lines:")
+            print(log_tail)
+
+            break
 
     except Exception as error:
 
-        result["status"] = "FAILED"
+        final_status = "FAILED"
+        final_error = str(error)
 
-        result["error_message"] = str(error)
-
-        print(
-            f"STAGE EXECUTION ERROR: {error}"
+        record_pipeline_alert(
+            stage_name=stage_name,
+            severity="ERROR",
+            message=f"Stage setup/execution error: {error}",
+            attempt=attempt_count or 1,
         )
 
-    finally:
+        print(f"STAGE EXECUTION ERROR: {error}")
 
-        end_time = time.perf_counter()
+    # ========================================================
+    # STAGE RESULT
+    # ========================================================
 
-        result["end_timestamp"] = current_timestamp()
+    stage_end_timestamp = utc_timestamp()
 
-        result["duration_seconds"] = round(
-            end_time - start_time,
-            2
-        )
+    # Use the same monotonic clock as attempt timing.
+    duration = round(
+        time.perf_counter() - stage_start_counter,
+        2,
+    )
 
-        print(
-            f"Stage duration: "
-            f"{format_duration(result['duration_seconds'])}"
-        )
+    retry_count = max(
+        0,
+        attempt_count - 1,
+    )
 
-        print("=" * 80)
+    result = {
+        "stage_name": stage_name,
+        "start_timestamp": stage_start_timestamp,
+        "end_timestamp": stage_end_timestamp,
+        "duration_seconds": duration,
+        "status": final_status,
+        "return_code": final_return_code,
+        "log_file": str(
+            log_path.relative_to(PROJECT_ROOT)
+        ),
+        "error_message": final_error,
+        "attempt_count": attempt_count,
+        "retry_count": retry_count,
+        "attempt_history": attempt_history,
+    }
+
+    print(f"Stage duration: {format_duration(duration)}")
+    print(f"Attempts      : {attempt_count}")
+    print(f"Retries       : {retry_count}")
+    print("=" * 75)
 
     return result
 
@@ -327,225 +496,158 @@ def run_stage(stage):
 # ============================================================
 
 def run_master_pipeline():
+    """Execute Bronze, Silver and Gold sequentially."""
 
     ensure_directories()
 
     pipeline_start = time.perf_counter()
 
-    execution_timestamp = current_timestamp()
-
-    print_header()
-
-    print(
-        f"Execution timestamp: {execution_timestamp}"
-    )
-
-    print(
-        f"Project directory : {PROJECT_ROOT}"
-    )
-
-    print(
-        f"Python executable : {sys.executable}"
-    )
-
-    print("\nMASTER PIPELINE STARTED")
+    execution_timestamp = utc_timestamp()
 
     stage_results = []
 
-    pipeline_status = "FAILED"
+    print("\n" + "=" * 75)
+    print(PROJECT_NAME)
+    print(PIPELINE_NAME)
+    print("=" * 75)
 
-    # --------------------------------------------------------
-    # EXECUTE STAGES SEQUENTIALLY
-    # --------------------------------------------------------
+    print(f"Execution timestamp: {execution_timestamp}")
+    print(f"Project directory  : {PROJECT_ROOT}")
+    print(f"Python executable  : {PYTHON_EXECUTABLE}")
 
-    for stage in STAGES:
+    print("\nMASTER PIPELINE STARTED")
 
-        stage_result = run_stage(stage)
+    # Execute stages sequentially.
+    for stage in PIPELINE_STAGES:
 
-        stage_results.append(stage_result)
+        result = run_stage(stage)
 
-        # ----------------------------------------------------
-        # SAVE AUDIT AFTER EVERY STAGE
-        # ----------------------------------------------------
+        stage_results.append(result)
 
-        successful_stages = sum(
-            1
-            for item in stage_results
-            if item["status"] == "SUCCESS"
+        current_status = (
+            "FAILED"
+            if result["status"] == "FAILED"
+            else "IN_PROGRESS"
         )
 
-        failed_stages = sum(
-            1
-            for item in stage_results
-            if item["status"] == "FAILED"
+        # Persist audit and metrics after every stage.
+        write_master_audit(
+            execution_timestamp,
+            stage_results,
+            pipeline_start,
+            current_status,
         )
 
-        audit_data = {
-            "project": PROJECT_NAME,
-            "pipeline": PIPELINE_NAME,
-            "execution_timestamp": execution_timestamp,
-            "last_updated": current_timestamp(),
-            "total_stages": len(STAGES),
-            "successful_stages": successful_stages,
-            "failed_stages": failed_stages,
-            "skipped_stages": (
-                len(STAGES)
-                - len(stage_results)
-            ),
-            "execution_duration_seconds": round(
-                time.perf_counter() - pipeline_start,
-                2
-            ),
-            "overall_status": (
-                "SUCCESS"
-                if failed_stages == 0
-                and len(stage_results) == len(STAGES)
-                else "IN_PROGRESS"
-                if failed_stages == 0
-                else "FAILED"
-            ),
-            "stages": stage_results
-        }
+        # Stop immediately after a failed stage.
+        if result["status"] != "SUCCESS":
 
-        write_audit(audit_data)
-
-        # ----------------------------------------------------
-        # STOP IF ANY STAGE FAILS
-        # ----------------------------------------------------
-
-        if stage_result["status"] != "SUCCESS":
-
-            print("\n")
-            print("=" * 80)
             print(
-                f"PIPELINE STOPPED: "
-                f"{stage_result['stage_name']} FAILED"
+                f"\nPIPELINE STOPPED: "
+                f"{result['stage_name']} FAILED"
             )
-            print("=" * 80)
 
             break
 
     # ========================================================
-    # 7. FINAL PIPELINE SUMMARY
+    # FINAL PIPELINE STATUS
     # ========================================================
 
-    total_duration = round(
-        time.perf_counter() - pipeline_start,
-        2
-    )
-
-    successful_stages = sum(
+    successful = sum(
         1
         for item in stage_results
         if item["status"] == "SUCCESS"
     )
 
-    failed_stages = sum(
+    failed = sum(
         1
         for item in stage_results
         if item["status"] == "FAILED"
     )
 
-    skipped_stages = (
-        len(STAGES) - len(stage_results)
+    overall_status = (
+        "SUCCESS"
+        if successful == len(PIPELINE_STAGES)
+        and failed == 0
+        else "FAILED"
     )
 
-    if (
-        successful_stages == len(STAGES)
-        and failed_stages == 0
-    ):
+    final_audit = write_master_audit(
+        execution_timestamp,
+        stage_results,
+        pipeline_start,
+        overall_status,
+    )
 
-        pipeline_status = "SUCCESS"
-
-    else:
-
-        pipeline_status = "FAILED"
-
-    final_audit = {
-        "project": PROJECT_NAME,
-        "pipeline": PIPELINE_NAME,
-        "execution_timestamp": execution_timestamp,
-        "completion_timestamp": current_timestamp(),
-        "total_stages": len(STAGES),
-        "successful_stages": successful_stages,
-        "failed_stages": failed_stages,
-        "skipped_stages": skipped_stages,
-        "execution_duration_seconds": total_duration,
-        "overall_status": pipeline_status,
-        "stages": stage_results
-    }
-
-    write_audit(final_audit)
+    total_duration = final_audit[
+        "execution_duration_seconds"
+    ]
 
     # ========================================================
-    # 8. PRINT FINAL SUMMARY
+    # PIPELINE SUMMARY
     # ========================================================
 
-    print("\n")
-    print("=" * 80)
+    print("\n" + "=" * 75)
     print("MASTER PIPELINE SUMMARY")
-    print("=" * 80)
+    print("=" * 75)
+
+    print(f"Successful stages : {successful}")
+    print(f"Failed stages     : {failed}")
 
     print(
-        f"Successful stages : {successful_stages}"
+        f"Skipped stages    : "
+        f"{len(PIPELINE_STAGES) - len(stage_results)}"
     )
 
-    print(
-        f"Failed stages     : {failed_stages}"
-    )
-
-    print(
-        f"Skipped stages    : {skipped_stages}"
-    )
-
-    print(
-        f"Total stages      : {len(STAGES)}"
-    )
+    print(f"Total stages      : {len(PIPELINE_STAGES)}")
 
     print(
         f"Duration          : "
         f"{format_duration(total_duration)}"
     )
 
-    print(
-        f"Overall status    : {pipeline_status}"
-    )
+    print(f"Overall status    : {overall_status}")
 
     print("\nSTAGE EXECUTION DETAILS")
 
     for item in stage_results:
 
         print(
-            f"{item['stage_name']:<30} "
+            f"{item['stage_name']:<28} "
             f"{item['status']:<10} "
-            f"{item['duration_seconds']:>8.2f}s"
+            f"{item['duration_seconds']:>8.2f}s "
+            f"Attempts={item['attempt_count']} "
+            f"Retries={item['retry_count']}"
         )
 
     print("\nAudit report:")
-    print(AUDIT_PATH)
+    print(PIPELINE_AUDIT_FILE)
 
-    print("=" * 80)
+    print("\nMetrics report:")
+    print(METRICS_FILE)
 
-    if pipeline_status == "SUCCESS":
+    print("\nAlert log:")
+    print(ALERT_FILE)
+
+    print("=" * 75)
+
+    if overall_status == "SUCCESS":
 
         print(
-            "\nSUPPLYCHAIN360 MASTER PIPELINE "
+            "SUPPLYCHAIN360 MASTER PIPELINE "
             "COMPLETED SUCCESSFULLY."
         )
 
     else:
 
-        print(
-            "\nSUPPLYCHAIN360 MASTER PIPELINE FAILED."
-        )
+        print("SUPPLYCHAIN360 MASTER PIPELINE FAILED.")
 
-    print("=" * 80)
+    print("=" * 75)
 
-    return pipeline_status
+    return overall_status
 
 
 # ============================================================
-# 9. SCRIPT ENTRY POINT
+# 7. APPLICATION ENTRY POINT
 # ============================================================
 
 if __name__ == "__main__":
@@ -553,5 +655,4 @@ if __name__ == "__main__":
     status = run_master_pipeline()
 
     if status != "SUCCESS":
-
         raise SystemExit(1)
