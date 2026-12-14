@@ -1,44 +1,86 @@
 {
     "project": "SupplyChain360 AWS",
     "pipeline": "SUPPLYCHAIN360_MASTER_PIPELINE",
-    "execution_timestamp": "2026-12-14T13:08:34.911825+00:00",
-    "completion_timestamp": "2026-12-14T13:10:37.495797+00:00",
+    "execution_timestamp": "2026-12-14T17:14:30.357060+00:00",
+    "completion_timestamp": "2026-12-14T17:16:27.249331+00:00",
     "total_stages": 3,
     "successful_stages": 3,
     "failed_stages": 0,
     "skipped_stages": 0,
-    "execution_duration_seconds": 122.58,
+    "execution_duration_seconds": 116.89,
     "overall_status": "SUCCESS",
     "stages": [
         {
             "stage_name": "BRONZE_INGESTION",
-            "start_timestamp": "2026-12-14T13:08:34.913615+00:00",
-            "end_timestamp": "2026-12-14T13:08:35.346658+00:00",
-            "duration_seconds": 0.43,
+            "start_timestamp": "2026-12-14T17:14:30.358963+00:00",
+            "end_timestamp": "2026-12-14T17:14:30.920973+00:00",
+            "duration_seconds": 0.56,
             "status": "SUCCESS",
             "return_code": 0,
             "log_file": "monitoring\\pipeline_logs\\bronze_ingestion.log",
-            "error_message": null
+            "error_message": null,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "attempt_history": [
+                {
+                    "attempt": 1,
+                    "start_timestamp": "2026-12-14T17:14:30.360172+00:00",
+                    "end_timestamp": "2026-12-14T17:14:30.907210+00:00",
+                    "duration_seconds": 0.55,
+                    "status": "SUCCESS",
+                    "return_code": 0,
+                    "retryable": false,
+                    "error_message": null
+                }
+            ]
         },
         {
             "stage_name": "SILVER_TRANSFORMATION",
-            "start_timestamp": "2026-12-14T13:08:35.349018+00:00",
-            "end_timestamp": "2026-12-14T13:09:29.313844+00:00",
-            "duration_seconds": 53.96,
+            "start_timestamp": "2026-12-14T17:14:30.926326+00:00",
+            "end_timestamp": "2026-12-14T17:15:21.635385+00:00",
+            "duration_seconds": 50.71,
             "status": "SUCCESS",
             "return_code": 0,
             "log_file": "monitoring\\pipeline_logs\\silver_transformation.log",
-            "error_message": null
+            "error_message": null,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "attempt_history": [
+                {
+                    "attempt": 1,
+                    "start_timestamp": "2026-12-14T17:14:30.927448+00:00",
+                    "end_timestamp": "2026-12-14T17:15:21.608838+00:00",
+                    "duration_seconds": 50.68,
+                    "status": "SUCCESS",
+                    "return_code": 0,
+                    "retryable": false,
+                    "error_message": null
+                }
+            ]
         },
         {
             "stage_name": "GOLD_TRANSFORMATION",
-            "start_timestamp": "2026-12-14T13:09:29.317545+00:00",
-            "end_timestamp": "2026-12-14T13:10:37.491602+00:00",
-            "duration_seconds": 68.17,
+            "start_timestamp": "2026-12-14T17:15:21.645029+00:00",
+            "end_timestamp": "2026-12-14T17:16:27.235944+00:00",
+            "duration_seconds": 65.59,
             "status": "SUCCESS",
             "return_code": 0,
             "log_file": "monitoring\\pipeline_logs\\gold_transformation.log",
-            "error_message": null
+            "error_message": null,
+            "attempt_count": 1,
+            "retry_count": 0,
+            "attempt_history": [
+                {
+                    "attempt": 1,
+                    "start_timestamp": "2026-12-14T17:15:21.654417+00:00",
+                    "end_timestamp": "2026-12-14T17:16:27.167278+00:00",
+                    "duration_seconds": 65.51,
+                    "status": "SUCCESS",
+                    "return_code": 0,
+                    "retryable": false,
+                    "error_message": null
+                }
+            ]
         }
     ]
 }
