@@ -1,0 +1,14 @@
+{
+  "batch_id": "BATCH_20261214_102948_2E7696",
+  "dataset_name": "warehouses",
+  "source_file": "datasets\\warehouses\\warehouses.csv",
+  "file_format": "CSV",
+  "ingestion_timestamp": "2026-12-14T10:29:48.193923+00:00",
+  "status": "SUCCESS",
+  "record_count": 20,
+  "checksum_sha256": "4220d30964b77f4628a0e8eb6c1982284ec80af96975d892308a3a9b3b8a9742",
+  "error_message": null,
+  "bronze_file": "data_lake\\bronze\\warehouses\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\warehouses.csv",
+  "file_size_bytes": 1398,
+  "integrity_check": "PASSED"
+}

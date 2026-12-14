@@ -1,0 +1,9 @@
+{
+  "batch_id": "BATCH_20261214_102948_2E7696",
+  "ingestion_timestamp": "2026-12-14T10:29:48.193923+00:00",
+  "total_datasets": 7,
+  "successful_datasets": 7,
+  "failed_datasets": 0,
+  "total_records": 43620,
+  "overall_status": "SUCCESS"
+}

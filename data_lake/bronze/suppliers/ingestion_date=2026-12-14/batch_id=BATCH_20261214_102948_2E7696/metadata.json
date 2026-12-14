@@ -1,0 +1,14 @@
+{
+  "batch_id": "BATCH_20261214_102948_2E7696",
+  "dataset_name": "suppliers",
+  "source_file": "datasets\\suppliers\\suppliers.csv",
+  "file_format": "CSV",
+  "ingestion_timestamp": "2026-12-14T10:29:48.193923+00:00",
+  "status": "SUCCESS",
+  "record_count": 100,
+  "checksum_sha256": "7195f1bb276ef7216b7a33ec7b05454db30e9c304823ac836b8a7d0be31d34bf",
+  "error_message": null,
+  "bronze_file": "data_lake\\bronze\\suppliers\\ingestion_date=2026-12-14\\batch_id=BATCH_20261214_102948_2E7696\\suppliers.csv",
+  "file_size_bytes": 7029,
+  "integrity_check": "PASSED"
+}
