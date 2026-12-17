@@ -113,3 +113,123 @@ security/sample_data/
 secrets/
 # Local backup audit files
 monitoring/silver_audit/*_backup.json
+
+# ============================================================
+# SUPPLYCHAIN360 AWS - GIT IGNORE
+# ============================================================
+
+# ----------------------------
+# Python cache and bytecode
+# ----------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# ----------------------------
+# Python environments
+# ----------------------------
+venv/
+.venv/
+env/
+ENV/
+.python-version
+
+# ----------------------------
+# Python tools
+# ----------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+build/
+dist/
+*.egg-info/
+
+# ----------------------------
+# IDE and editor files
+# ----------------------------
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# ----------------------------
+# Operating system files
+# ----------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ----------------------------
+# Secrets and credentials
+# ----------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+secrets/
+.streamlit/secrets.toml
+
+# ----------------------------
+# Logs and temporary files
+# ----------------------------
+*.log
+*.tmp
+*.temp
+tempCodeRunnerFile.py
+
+# ----------------------------
+# Apache Spark and Hadoop
+# ----------------------------
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoint/
+_checkpoints/
+*.crc
+
+# ----------------------------
+# Generated local data lake
+# ----------------------------
+data_lake/
+quarantine/
+silver_backup_*/
+quarantine_backup_*/
+
+# ----------------------------
+# Performance generated outputs
+# ----------------------------
+performance/output/
+
+# ----------------------------
+# Generated data files
+# ----------------------------
+*.parquet
+*.snappy
+*.orc
+
+# ----------------------------
+# Temporary generated Excel reports
+# ----------------------------
+*_temporary.xlsx
+*_temporary.xls
+
+# ----------------------------
+# Local security encryption test artifacts
+# ----------------------------
+security/sample_data/
+
+# ----------------------------
+# Local backup audit files
+# ----------------------------
+monitoring/silver_audit/*_backup.json
